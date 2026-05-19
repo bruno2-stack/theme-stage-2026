@@ -31,8 +31,6 @@ body{
     margin:auto;
 }
 
-/* HEADER */
-
 .header{
     background:linear-gradient(135deg,#1D9E75,#185FA5);
     color:white;
@@ -51,7 +49,75 @@ body{
     opacity:0.9;
 }
 
-/* STUDENT BAR */
+.loading-overlay{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.7);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+    display:none;
+}
+
+.loading-content{
+    background:white;
+    padding:30px;
+    border-radius:15px;
+    text-align:center;
+}
+
+.loading-spinner{
+    width:50px;
+    height:50px;
+    border:5px solid #f3f3f3;
+    border-top:5px solid #1D9E75;
+    border-radius:50%;
+    animation: spin 1s linear infinite;
+    margin:0 auto 15px;
+}
+
+@keyframes spin{
+    0%{transform:rotate(0deg);}
+    100%{transform:rotate(360deg);}
+}
+
+.sync-info{
+    background:#e3f2fd;
+    border-left:4px solid #2196F3;
+    padding:12px 15px;
+    margin-bottom:20px;
+    border-radius:8px;
+    font-size:14px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+}
+
+.sync-status{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.sync-btn{
+    background:#2196F3;
+    color:white;
+    border:none;
+    padding:5px 12px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:12px;
+}
+
+.sync-btn:hover{
+    background:#0b7dda;
+}
 
 .student-bar{
     display:flex;
@@ -87,8 +153,6 @@ body{
     background:#15775a;
 }
 
-/* SEARCH */
-
 .search-bar{
     margin-bottom:20px;
 }
@@ -102,8 +166,6 @@ body{
     box-shadow:0 2px 10px rgba(0,0,0,0.08);
     outline:none;
 }
-
-/* MESSAGE */
 
 .msg{
     display:none;
@@ -121,8 +183,6 @@ body{
     background:#fde7e7;
     color:#8a1f1f;
 }
-
-/* EXPORT BAR */
 
 .export-bar{
     display:none;
@@ -171,8 +231,6 @@ body{
     font-weight:bold;
 }
 
-/* STATS */
-
 .stats{
     display:grid;
     grid-template-columns:repeat(3,1fr);
@@ -196,8 +254,6 @@ body{
     font-size:32px;
     font-weight:bold;
 }
-
-/* CATALOG */
 
 .catalog{
     display:grid;
@@ -273,12 +329,11 @@ body{
     color:#666;
 }
 
-/* SELECTIONS */
-
 .selections{
     background:white;
     border-radius:18px;
     padding:20px;
+    margin-top:20px;
     box-shadow:0 2px 12px rgba(0,0,0,0.06);
 }
 
@@ -311,9 +366,13 @@ body{
     color:red;
     cursor:pointer;
     font-size:18px;
+    padding:5px 10px;
 }
 
-/* ADMIN BUTTON */
+.sel-remove:hover{
+    background:#ffe0e0;
+    border-radius:5px;
+}
 
 #adminBtn{
     position:fixed;
@@ -330,8 +389,6 @@ body{
     box-shadow:0 4px 16px rgba(0,0,0,0.3);
 }
 
-/* MODAL */
-
 .overlay{
     display:none;
     position:fixed;
@@ -339,6 +396,7 @@ body{
     background:rgba(0,0,0,0.5);
     align-items:center;
     justify-content:center;
+    z-index:1000;
 }
 
 .overlay.open{
@@ -392,26 +450,19 @@ body{
     background:#ddd;
 }
 
-/* RESPONSIVE */
-
 @media(max-width:768px){
-
     .stats{
         grid-template-columns:1fr;
     }
-
     .catalog{
         grid-template-columns:1fr;
     }
-
     .student-bar{
         flex-direction:column;
     }
-
     .student-bar button{
         width:100%;
     }
-
 }
 
 </style>
@@ -423,161 +474,193 @@ body{
 
 <div class="header">
 <h1><i class="fa-solid fa-graduation-cap"></i> Catalogue des thèmes - CAEB NATI - FAST Natitingou</h1>
-<p>Plateforme moderne de gestion des choix de thèmes</p>
+<p>Plateforme avec sauvegarde automatique dans Google Sheets</p>
+</div>
+
+<div class="sync-info">
+    <div class="sync-status">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <span id="syncStatusText">Connecté à Google Sheets ✅</span>
+    </div>
+    <button class="sync-btn" onclick="syncWithSheets()">
+        <i class="fa-solid fa-rotate-right"></i> Synchroniser
+    </button>
 </div>
 
 <div class="student-bar">
-
-<input type="text"
-id="studentInput"
-placeholder="N° matricule de l'étudiant(e)">
-
-<button onclick="setStudent()">
-<i class="fa-solid fa-user-plus"></i>
-Définir
-</button>
-
+    <input type="text" id="studentInput" placeholder="N° matricule de l'étudiante">
+    <button onclick="setStudent()">
+        <i class="fa-solid fa-user-plus"></i>
+        Définir
+    </button>
 </div>
 
 <div class="search-bar">
-<input type="text"
-id="searchInput"
-placeholder="Rechercher un thème..."
-onkeyup="filterThemes()">
+    <input type="text" id="searchInput" placeholder="Rechercher un thème..." onkeyup="filterThemes()">
 </div>
 
 <div id="msgBox" class="msg"></div>
 
 <div class="export-bar" id="exportBar">
-
-<button class="btn-exp btn-csv" onclick="exportCSV()">
-<i class="fa-solid fa-file-csv"></i>
-CSV
-</button>
-
-<button class="btn-exp btn-excel" onclick="exportExcel()">
-<i class="fa-solid fa-file-excel"></i>
-Excel
-</button>
-
-<button class="btn-exp btn-pdf" onclick="exportPDF()">
-<i class="fa-solid fa-file-pdf"></i>
-PDF
-</button>
-
-<button class="btn-exp btn-json" onclick="exportJSON()">
-<i class="fa-solid fa-code"></i>
-JSON
-</button>
-
-<button class="btn-exp btn-excel" onclick="exportAllData()">
-<i class="fa-solid fa-database"></i>
-Export complet
-</button>
-
-<span class="admin-tag">
-ADMIN
-<button class="btn-logout" onclick="logout()">Déconnexion</button>
-</span>
-
+    <button class="btn-exp btn-csv" onclick="exportCSV()">
+        <i class="fa-solid fa-file-csv"></i> CSV
+    </button>
+    <button class="btn-exp btn-excel" onclick="exportExcel()">
+        <i class="fa-solid fa-file-excel"></i> Excel
+    </button>
+    <button class="btn-exp btn-pdf" onclick="exportPDF()">
+        <i class="fa-solid fa-file-pdf"></i> PDF
+    </button>
+    <button class="btn-exp btn-json" onclick="exportJSON()">
+        <i class="fa-solid fa-code"></i> JSON
+    </button>
+    <button class="btn-exp btn-excel" onclick="exportAllData()">
+        <i class="fa-solid fa-database"></i> Export complet
+    </button>
+    <span class="admin-tag">
+        ADMIN
+        <button class="btn-logout" onclick="logout()">Déconnexion</button>
+    </span>
 </div>
 
 <div class="stats">
-
-<div class="stat">
-<div class="stat-label">Thèmes disponibles</div>
-<div class="stat-value" id="statOpen">0</div>
-</div>
-
-<div class="stat">
-<div class="stat-label">Thèmes complets</div>
-<div class="stat-value" id="statFull">0</div>
-</div>
-
-<div class="stat">
-<div class="stat-label">Sélections totales</div>
-<div class="stat-value" id="statTotal">0</div>
-</div>
-
+    <div class="stat">
+        <div class="stat-label">Thèmes disponibles</div>
+        <div class="stat-value" id="statOpen">0</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">Thèmes complets</div>
+        <div class="stat-value" id="statFull">0</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">Sélections totales</div>
+        <div class="stat-value" id="statTotal">0</div>
+    </div>
 </div>
 
 <div class="catalog" id="catalog"></div>
 
 <div class="selections">
-
-<div class="sel-title">
-<i class="fa-solid fa-list-check"></i>
-Sélections enregistrées
-</div>
-
-<div class="sel-list" id="selList"></div>
-
+    <div class="sel-title">
+        <i class="fa-solid fa-list-check"></i>
+        Sélections enregistrées
+        <span id="selectionCount" style="font-size:14px;color:#666;margin-left:10px;"></span>
+    </div>
+    <div class="sel-list" id="selList"></div>
 </div>
 
 </div>
 
 <button id="adminBtn" onclick="openModal()">
-<i class="fa-solid fa-lock"></i>
+    <i class="fa-solid fa-lock"></i>
 </button>
 
 <div class="overlay" id="overlay">
-
-<div class="modal">
-
-<h3>
-<i class="fa-solid fa-user-shield"></i>
-Espace administrateur
-</h3>
-
-<p>Entrez le mot de passe</p>
-
-<input type="password" id="pwdInput">
-
-<div class="modal-btns">
-<button class="btn-cancel" onclick="closeModal()">Annuler</button>
-<button class="btn-ok" onclick="doLogin()">Connexion</button>
+    <div class="modal">
+        <h3><i class="fa-solid fa-user-shield"></i> Espace administrateur</h3>
+        <p>Entrez le mot de passe</p>
+        <input type="password" id="pwdInput" onkeypress="if(event.key==='Enter') doLogin()">
+        <div class="modal-btns">
+            <button class="btn-cancel" onclick="closeModal()">Annuler</button>
+            <button class="btn-ok" onclick="doLogin()">Connexion</button>
+        </div>
+    </div>
 </div>
 
-</div>
-
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+        <div class="loading-spinner"></div>
+        <p id="loadingText">Chargement...</p>
+    </div>
 </div>
 
 <script>
 
-// Configuration des limites par thème
+// ================= CONFIGURATION =================
+// VOTRE URL GOOGLE APPS SCRIPT (déjà configurée)
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyy5_9h40HMQmv-O821lJtxUTCMTIa58jIDY8AanrpzxYFB4RKTaCNGXgA5fUsPMgi-tg/exec";
+
+// Configuration des limites par thème (6 places pour les 6 premiers, 3 pour les autres)
 const THEME_LIMITS = {
     1: 6, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3,
     7: 3, 8: 3, 9: 3, 10: 3, 11: 3, 12: 3, 13: 3, 14: 3, 15: 3,
     16: 3, 17: 3, 18: 3, 19: 3, 20: 3, 21: 3, 22: 3, 23: 3, 24: 3,
     25: 3, 26: 6, 27: 6, 28: 6, 29: 3, 30: 3
 };
-
-function getMaxForTheme(themeId) {
-    return THEME_LIMITS[themeId] || 3;
-}
-
-const CAEB = "caeb2026";
+const ADMIN_PASSWORD = "caeb2026";
 
 let isAdmin = false;
 let currentStudent = "";
-
-// Chargement des données au démarrage
 let selections = [];
 
-function loadData() {
-    const saved = localStorage.getItem("themeSelections");
-    if (saved) {
-        selections = JSON.parse(saved);
-    } else {
-        selections = [];
-    }
-    console.log("Données chargées:", selections.length, "sélections");
+// ================= FONCTIONS GOOGLE SHEETS =================
+
+function showLoading(text) {
+    document.getElementById("loadingText").textContent = text || "Chargement...";
+    document.getElementById("loadingOverlay").style.display = "flex";
 }
 
-function saveData() {
-    localStorage.setItem("themeSelections", JSON.stringify(selections));
-    console.log("Données sauvegardées:", selections.length, "sélections");
+function hideLoading() {
+    document.getElementById("loadingOverlay").style.display = "none";
 }
+
+// Lire les données depuis Google Sheets
+async function loadFromGoogleSheets() {
+    showLoading("Chargement des données depuis Google Sheets...");
+    
+    try {
+        const response = await fetch(APPS_SCRIPT_URL);
+        const data = await response.json();
+        
+        if (Array.isArray(data)) {
+            selections = data.filter(row => row.student && row.themeId);
+            document.getElementById("syncStatusText").innerHTML = `✅ Synchronisé (${selections.length} inscriptions)`;
+            console.log("Données chargées:", selections.length);
+            return true;
+        } else {
+            selections = [];
+            document.getElementById("syncStatusText").innerHTML = "📭 Aucune donnée trouvée";
+            return true;
+        }
+    } catch (error) {
+        console.error("Erreur lecture:", error);
+        document.getElementById("syncStatusText").innerHTML = "❌ Erreur de connexion";
+        showMsg("Erreur de connexion à Google Sheets. Vérifiez votre connexion internet.", "err");
+        return false;
+    } finally {
+        hideLoading();
+    }
+}
+
+// Sauvegarder dans Google Sheets
+async function saveToGoogleSheets(selection) {
+    try {
+        // Utilisation de fetch avec mode no-cors pour Apps Script
+        await fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(selection)
+        });
+        
+        console.log("Sauvegarde envoyée:", selection);
+        return true;
+    } catch (error) {
+        console.error("Erreur sauvegarde:", error);
+        return false;
+    }
+}
+
+// Synchronisation manuelle
+async function syncWithSheets() {
+    await loadFromGoogleSheets();
+    render();
+    showMsg("Synchronisation terminée !", "ok");
+}
+
+// ================= FONCTIONS PRINCIPALES =================
 
 function showMsg(text, type) {
     const box = document.getElementById("msgBox");
@@ -586,7 +669,7 @@ function showMsg(text, type) {
     box.style.display = "block";
     setTimeout(() => {
         box.style.display = "none";
-    }, 4000);
+    }, 3000);
 }
 
 function setStudent() {
@@ -596,7 +679,7 @@ function setStudent() {
         return;
     }
     currentStudent = val;
-    showMsg("Étudiante active : " + currentStudent, "ok");
+    showMsg("✅ Étudiante active : " + currentStudent, "ok");
     render();
 }
 
@@ -610,14 +693,18 @@ function studentThemeId() {
     return found ? found.themeId : null;
 }
 
-function selectTheme(themeId) {
+function getMaxForTheme(themeId) {
+    return THEME_LIMITS[themeId] || 3;
+}
+
+async function selectTheme(themeId) {
     if (!currentStudent) {
-        showMsg("Définissez d'abord une étudiante.", "err");
+        showMsg("❌ Définissez d'abord une étudiante.", "err");
         return;
     }
 
     if (studentThemeId() !== null) {
-        showMsg("Cette étudiante possède déjà un thème.", "err");
+        showMsg("❌ Cette étudiante possède déjà un thème.", "err");
         return;
     }
 
@@ -625,49 +712,58 @@ function selectTheme(themeId) {
     const currentCount = countForTheme(themeId);
 
     if (currentCount >= maxForTheme) {
-        showMsg(`Thème complet (limite ${maxForTheme} étudiant${maxForTheme > 1 ? 'es' : 'e'}).`, "err");
+        showMsg(`❌ Thème complet (limite ${maxForTheme} étudiant${maxForTheme > 1 ? 'es' : 'e'}).`, "err");
         return;
     }
 
-    // Ajout de la sélection
-    selections.push({
+    const newSelection = {
         student: currentStudent,
         themeId: themeId,
-        date: new Date().toISOString()
-    });
-
-    saveData();
-    showMsg("Thème sélectionné avec succès !", "ok");
+        date: new Date().toLocaleString('fr-FR'),
+        timestamp: Date.now()
+    };
     
-    // Réinitialiser l'étudiante courante pour éviter les doubles sélections
+    selections.push(newSelection);
+    
+    // Sauvegarder dans Google Sheets
+    showLoading("Enregistrement dans Google Sheets...");
+    await saveToGoogleSheets(newSelection);
+    hideLoading();
+    
+    showMsg(`✅ ${currentStudent} a été inscrit au thème ${themeId} !`, "ok");
+
     currentStudent = "";
     document.getElementById("studentInput").value = "";
-    
+
     render();
 }
 
-function removeSelection(student) {
-    if (!confirm(`Supprimer la sélection de ${student} ?`)) return;
+function removeSelection(studentName) {
+    if (!isAdmin) {
+        showMsg("❌ Seul l'administrateur peut supprimer.", "err");
+        return;
+    }
     
-    selections = selections.filter(s => s.student !== student);
-    saveData();
-    showMsg(`Sélection de ${student} supprimée.`, "ok");
+    if (!confirm(`Supprimer la sélection de ${studentName} ?`)) return;
+
+    selections = selections.filter(s => s.student !== studentName);
+    showMsg(`✅ Sélection de ${studentName} supprimée localement. Rafraîchissez pour re-synchroniser.`, "ok");
     render();
 }
 
 function render() {
-    // Recharger les données pour être sûr d'avoir la dernière version
-    loadData();
-    
-    // Mise à jour des statistiques
     const openThemesCount = THEMES.filter(t => countForTheme(t.id) < getMaxForTheme(t.id)).length;
     const fullThemesCount = THEMES.filter(t => countForTheme(t.id) >= getMaxForTheme(t.id)).length;
-    
+
     document.getElementById("statOpen").textContent = openThemesCount;
     document.getElementById("statFull").textContent = fullThemesCount;
     document.getElementById("statTotal").textContent = selections.length;
 
-    // Rendu du catalogue
+    const countSpan = document.getElementById("selectionCount");
+    if (countSpan) {
+        countSpan.textContent = `(${selections.length} sélection${selections.length > 1 ? 's' : ''})`;
+    }
+
     const catalog = document.getElementById("catalog");
     catalog.innerHTML = "";
 
@@ -686,13 +782,13 @@ function render() {
         }
 
         if (isMine) {
-            badge = "Votre choix";
+            badge = "✓ Votre choix";
             badgeClass = "badge-mine";
         }
 
         const card = document.createElement("div");
         card.className = "theme-card" + (isFull ? " full" : "") + (isMine ? " selected" : "");
-        
+
         card.innerHTML = `
             <div class="theme-badge ${badgeClass}">
                 ${badge}
@@ -705,24 +801,24 @@ function render() {
                 ${theme.desc}
             </div>
             <div class="quota">
-                ${count}/${maxForTheme} étudiant${maxForTheme > 1 ? 'es' : 'e'}
+                👥 ${count}/${maxForTheme} étudiant${maxForTheme > 1 ? 'es' : 'e'}
             </div>
         `;
 
-        if (!isFull) {
+        if (!isFull && !isMine) {
+            card.style.cursor = "pointer";
             card.onclick = () => selectTheme(theme.id);
         }
 
         catalog.appendChild(card);
     });
 
-    // Rendu de la liste des sélections (visible par tous)
     const selList = document.getElementById("selList");
-    
+
     if (selections.length === 0) {
         selList.innerHTML = `
             <div style="padding:20px;text-align:center;color:#777;">
-                Aucune sélection enregistrée
+                <i class="fa-solid fa-inbox"></i> Aucune sélection enregistrée
             </div>
         `;
     } else {
@@ -732,19 +828,17 @@ function render() {
                 <div class="sel-item">
                     <div>
                         <strong>${i+1}. ${s.student}</strong><br>
-                        Thème ${s.themeId} : ${t ? t.title : 'Thème non trouvé'}
+                        📚 Thème ${s.themeId} : ${t ? t.title.substring(0, 60) + (t.title.length > 60 ? '...' : '') : 'Thème non trouvé'}
+                        <br><small style="color:#999;">📅 ${s.date}</small>
                     </div>
-                    <button class="sel-remove" onclick="removeSelection('${s.student.replace(/'/g, "\\'")}')">
+                    ${isAdmin ? `
+                    <button class="sel-remove" onclick="removeSelection('${s.student.replace(/'/g, "\\'")}')" title="Supprimer">
                         <i class="fa-solid fa-trash"></i>
                     </button>
+                    ` : ''}
                 </div>
             `;
         }).join("");
-    }
-    
-    // Si admin, afficher un message avec le nombre de sélections
-    if (isAdmin) {
-        console.log("Admin - Nombre de sélections à exporter:", selections.length);
     }
 }
 
@@ -756,9 +850,10 @@ function filterThemes() {
     });
 }
 
-/* ADMIN */
 function openModal() {
     document.getElementById("overlay").classList.add("open");
+    document.getElementById("pwdInput").value = "";
+    document.getElementById("pwdInput").focus();
 }
 
 function closeModal() {
@@ -767,15 +862,15 @@ function closeModal() {
 
 function doLogin() {
     const pwd = document.getElementById("pwdInput").value;
-    if (pwd === CAEB) {
+    if (pwd === ADMIN_PASSWORD) {
         isAdmin = true;
         document.getElementById("exportBar").classList.add("on");
         document.getElementById("adminBtn").style.display = "none";
         closeModal();
-        showMsg("Mode administrateur activé. Vous pouvez maintenant exporter les données.", "ok");
+        showMsg("🔓 Mode administrateur activé.", "ok");
         render();
     } else {
-        showMsg("Mot de passe incorrect.", "err");
+        showMsg("❌ Mot de passe incorrect.", "err");
     }
 }
 
@@ -783,21 +878,21 @@ function logout() {
     isAdmin = false;
     document.getElementById("exportBar").classList.remove("on");
     document.getElementById("adminBtn").style.display = "block";
-    showMsg("Déconnexion effectuée.", "ok");
+    showMsg("🔒 Déconnexion effectuée.", "ok");
+    render();
 }
 
-/* EXPORTS - Maintenant toujours basés sur les données actuelles */
+// Exports
 function buildRows() {
-    loadData(); // Recharger les données les plus récentes
     return selections.map((s, i) => {
         const t = THEMES.find(x => x.id === s.themeId);
         return {
-            Numero: i + 1,
-            Etudiante: s.student,
-            "Theme ID": s.themeId,
-            Theme: t ? t.title : "Thème non trouvé",
-            Description: t ? t.desc : "",
-            "Date selection": s.date || ""
+            "N°": i + 1,
+            "Étudiante": s.student,
+            "N° Thème": s.themeId,
+            "Thème": t ? t.title : "Thème non trouvé",
+            "Description": t ? t.desc : "",
+            "Date de sélection": s.date
         };
     });
 }
@@ -810,9 +905,9 @@ function exportExcel() {
     }
     const ws = XLSX.utils.json_to_sheet(rows);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Selections");
-    XLSX.writeFile(wb, "selections_fast.xlsx");
-    showMsg("Export Excel réussi !", "ok");
+    XLSX.utils.book_append_sheet(wb, ws, "Selections_FAST");
+    XLSX.writeFile(wb, `FAST_Selections_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.xlsx`);
+    showMsg(`✅ Export Excel réussi ! ${rows.length} sélections exportées.`, "ok");
 }
 
 function exportCSV() {
@@ -821,13 +916,13 @@ function exportCSV() {
         showMsg("Aucune donnée à exporter.", "err");
         return;
     }
+    const headers = Object.keys(rows[0]);
     const csv = [
-        Object.keys(rows[0]).join(";")
-    ].concat(
-        rows.map(r => Object.values(r).join(";"))
-    ).join("\n");
-    download(new Blob(["\uFEFF" + csv], {type: "text/csv;charset=utf-8;"}), "selections_fast.csv");
-    showMsg("Export CSV réussi !", "ok");
+        headers.join(";"),
+        ...rows.map(r => headers.map(h => JSON.stringify(r[h] || "")).join(";"))
+    ].join("\n");
+    download(new Blob(["\uFEFF" + csv], {type: "text/csv;charset=utf-8;"}), `FAST_Selections_${new Date().toISOString().slice(0,19)}.csv`);
+    showMsg(`✅ Export CSV réussi ! ${rows.length} sélections exportées.`, "ok");
 }
 
 function exportJSON() {
@@ -836,8 +931,8 @@ function exportJSON() {
         showMsg("Aucune donnée à exporter.", "err");
         return;
     }
-    download(new Blob([JSON.stringify(rows, null, 2)]), "selections_fast.json");
-    showMsg("Export JSON réussi !", "ok");
+    download(new Blob([JSON.stringify(rows, null, 2)], {type: "application/json"}), `FAST_Selections_${new Date().toISOString().slice(0,19)}.json`);
+    showMsg(`✅ Export JSON réussi ! ${rows.length} sélections exportées.`, "ok");
 }
 
 function exportPDF() {
@@ -849,16 +944,7 @@ function exportPDF() {
 }
 
 function exportAllData() {
-    const rows = buildRows();
-    if (rows.length === 0) {
-        showMsg("Aucune donnée à exporter.", "err");
-        return;
-    }
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Export complet");
-    XLSX.writeFile(wb, "FAST_Natitingou_Export_Complet.xlsx");
-    showMsg("Export complet réussi !", "ok");
+    exportExcel();
 }
 
 function download(blob, name) {
@@ -866,11 +952,13 @@ function download(blob, name) {
     const a = document.createElement("a");
     a.href = url;
     a.download = name;
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
     URL.revokeObjectURL(url);
 }
 
-/* ===== 30 THEMES ===== */
+// Liste des 30 thèmes
 const THEMES = [
     { id:1, title:"Plateforme web de gestion academique de la FAST Natitingou", desc:"Application web de gestion des etudiants, notes et emplois du temps."},
     { id:2, title:"Application mobile de catalogage et recherche d'ouvrages", desc:"Application Flutter/React Native pour recherche d'ouvrages."},
@@ -905,8 +993,12 @@ const THEMES = [
 ];
 
 // Initialisation
-loadData();
-render();
+async function init() {
+    await loadFromGoogleSheets();
+    render();
+}
+
+init();
 
 </script>
 
