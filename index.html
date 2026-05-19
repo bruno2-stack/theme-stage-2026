@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Catalogue des thèmes – FAST Natitingou</title>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial,sans-serif;
+    background:#f4f7f8;
+    color:#222;
+    padding:20px;
+}
+
+.container{
+    max-width:1300px;
+    margin:auto;
+}
+
+/* HEADER */
+
+.header{
+    background:linear-gradient(135deg,#1D9E75,#185FA5);
+    color:white;
+    padding:30px;
+    border-radius:18px;
+    margin-bottom:25px;
+    box-shadow:0 5px 20px rgba(0,0,0,0.15);
+}
+
+.header h1{
+    font-size:30px;
+    margin-bottom:8px;
+}
+
+.header p{
+    opacity:0.9;
+}
+
+/* STUDENT BAR */
+
+.student-bar{
+    display:flex;
+    gap:10px;
+    margin-bottom:15px;
+    flex-wrap:wrap;
+}
+
+.student-bar input{
+    flex:1;
+    min-width:220px;
+    height:45px;
+    border:none;
+    border-radius:12px;
+    padding:0 15px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.08);
+    outline:none;
+}
+
+.student-bar button{
+    height:45px;
+    border:none;
+    border-radius:12px;
+    padding:0 18px;
+    background:#1D9E75;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.student-bar button:hover{
+    background:#15775a;
+}
+
+/* SEARCH */
+
+.search-bar{
+    margin-bottom:20px;
+}
+
+.search-bar input{
+    width:100%;
+    height:45px;
+    border:none;
+    border-radius:12px;
+    padding:0 15px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.08);
+    outline:none;
+}
+
+/* MESSAGE */
+
+.msg{
+    display:none;
+    padding:12px;
+    border-radius:10px;
+    margin-bottom:18px;
+}
+
+.msg.ok{
+    background:#dff7ee;
+    color:#0b6b4e;
+}
+
+.msg.err{
+    background:#fde7e7;
+    color:#8a1f1f;
+}
+
+/* EXPORT BAR */
+
+.export-bar{
+    display:none;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+    background:white;
+    padding:15px;
+    border-radius:14px;
+    margin-bottom:20px;
+    box-shadow:0 2px 12px rgba(0,0,0,0.06);
+}
+
+.export-bar.on{
+    display:flex;
+}
+
+.btn-exp{
+    border:none;
+    border-radius:10px;
+    padding:12px 16px;
+    cursor:pointer;
+    color:white;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-weight:bold;
+}
+
+.btn-csv{background:#0F9D58;}
+.btn-excel{background:#185FA5;}
+.btn-pdf{background:#C62828;}
+.btn-json{background:#9C6B00;}
+
+.admin-tag{
+    margin-left:auto;
+    font-weight:bold;
+    color:#185FA5;
+}
+
+.btn-logout{
+    border:none;
+    background:none;
+    color:red;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+/* STATS */
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+    margin-bottom:25px;
+}
+
+.stat{
+    background:white;
+    padding:20px;
+    border-radius:16px;
+    box-shadow:0 2px 12px rgba(0,0,0,0.06);
+}
+
+.stat-label{
+    color:#666;
+    margin-bottom:10px;
+}
+
+.stat-value{
+    font-size:32px;
+    font-weight:bold;
+}
+
+/* CATALOG */
+
+.catalog{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:18px;
+    margin-bottom:30px;
+}
+
+.theme-card{
+    background:white;
+    border-radius:18px;
+    padding:18px;
+    box-shadow:0 2px 12px rgba(0,0,0,0.08);
+    transition:0.25s;
+    cursor:pointer;
+    border:2px solid transparent;
+}
+
+.theme-card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 8px 20px rgba(0,0,0,0.12);
+}
+
+.theme-card.selected{
+    border-color:#1D9E75;
+    background:#e6f7f1;
+}
+
+.theme-card.full{
+    opacity:0.5;
+    cursor:not-allowed;
+}
+
+.theme-badge{
+    display:inline-block;
+    padding:5px 10px;
+    border-radius:999px;
+    font-size:12px;
+    margin-bottom:12px;
+    font-weight:bold;
+}
+
+.badge-open{
+    background:#e6f7f1;
+    color:#0F6E56;
+}
+
+.badge-full{
+    background:#fde7e7;
+    color:#8a1f1f;
+}
+
+.badge-mine{
+    background:#dceeff;
+    color:#185FA5;
+}
+
+.theme-title{
+    font-size:16px;
+    font-weight:bold;
+    margin-bottom:12px;
+}
+
+.theme-desc{
+    font-size:14px;
+    line-height:1.6;
+    color:#555;
+    margin-bottom:15px;
+}
+
+.quota{
+    font-size:13px;
+    color:#666;
+}
+
+/* SELECTIONS */
+
+.selections{
+    background:white;
+    border-radius:18px;
+    padding:20px;
+    box-shadow:0 2px 12px rgba(0,0,0,0.06);
+}
+
+.sel-title{
+    font-size:20px;
+    margin-bottom:15px;
+    font-weight:bold;
+}
+
+.sel-list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.sel-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#f7f7f7;
+    padding:12px;
+    border-radius:10px;
+}
+
+.sel-remove{
+    border:none;
+    background:none;
+    color:red;
+    cursor:pointer;
+    font-size:18px;
+}
+
+/* ADMIN BUTTON */
+
+#adminBtn{
+    position:fixed;
+    right:25px;
+    bottom:25px;
+    width:60px;
+    height:60px;
+    border:none;
+    border-radius:50%;
+    background:#1a1a18;
+    color:white;
+    font-size:20px;
+    cursor:pointer;
+    box-shadow:0 4px 16px rgba(0,0,0,0.3);
+}
+
+/* MODAL */
+
+.overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.5);
+    align-items:center;
+    justify-content:center;
+}
+
+.overlay.open{
+    display:flex;
+}
+
+.modal{
+    background:white;
+    padding:25px;
+    border-radius:18px;
+    width:340px;
+}
+
+.modal h3{
+    margin-bottom:10px;
+}
+
+.modal p{
+    margin-bottom:12px;
+    color:#555;
+}
+
+.modal input{
+    width:100%;
+    height:42px;
+    border:1px solid #ccc;
+    border-radius:10px;
+    padding:0 12px;
+    margin-bottom:12px;
+}
+
+.modal-btns{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+}
+
+.modal-btns button{
+    border:none;
+    border-radius:10px;
+    padding:10px 16px;
+    cursor:pointer;
+}
+
+.btn-ok{
+    background:#185FA5;
+    color:white;
+}
+
+.btn-cancel{
+    background:#ddd;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:768px){
+
+    .stats{
+        grid-template-columns:1fr;
+    }
+
+    .catalog{
+        grid-template-columns:1fr;
+    }
+
+    .student-bar{
+        flex-direction:column;
+    }
+
+    .student-bar button{
+        width:100%;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<h1><i class="fa-solid fa-graduation-cap"></i> Catalogue des thèmes - CAEB NATI - FAST Natitingou</h1>
+<p>Plateforme moderne de gestion des choix de thèmes</p>
+</div>
+
+<div class="student-bar">
+
+<input type="text"
+id="studentInput"
+placeholder="Nom de l'étudiante">
+
+<button onclick="setStudent()">
+<i class="fa-solid fa-user-plus"></i>
+Définir
+</button>
+
+</div>
+
+<div class="search-bar">
+<input type="text"
+id="searchInput"
+placeholder="Rechercher un thème..."
+onkeyup="filterThemes()">
+</div>
+
+<div id="msgBox" class="msg"></div>
+
+<div class="export-bar" id="exportBar">
+
+<button class="btn-exp btn-csv" onclick="exportCSV()">
+<i class="fa-solid fa-file-csv"></i>
+CSV
+</button>
+
+<button class="btn-exp btn-excel" onclick="exportExcel()">
+<i class="fa-solid fa-file-excel"></i>
+Excel
+</button>
+
+<button class="btn-exp btn-pdf" onclick="exportPDF()">
+<i class="fa-solid fa-file-pdf"></i>
+PDF
+</button>
+
+<button class="btn-exp btn-json" onclick="exportJSON()">
+<i class="fa-solid fa-code"></i>
+JSON
+</button>
+
+<button class="btn-exp btn-excel" onclick="exportAllData()">
+<i class="fa-solid fa-database"></i>
+Export complet
+</button>
+
+<span class="admin-tag">
+ADMIN
+<button class="btn-logout" onclick="logout()">Déconnexion</button>
+</span>
+
+</div>
+
+<div class="stats">
+
+<div class="stat">
+<div class="stat-label">Thèmes disponibles</div>
+<div class="stat-value" id="statOpen">0</div>
+</div>
+
+<div class="stat">
+<div class="stat-label">Thèmes complets</div>
+<div class="stat-value" id="statFull">0</div>
+</div>
+
+<div class="stat">
+<div class="stat-label">Sélections totales</div>
+<div class="stat-value" id="statTotal">0</div>
+</div>
+
+</div>
+
+<div class="catalog" id="catalog"></div>
+
+<div class="selections">
+
+<div class="sel-title">
+<i class="fa-solid fa-list-check"></i>
+Sélections enregistrées
+</div>
+
+<div class="sel-list" id="selList"></div>
+
+</div>
+
+</div>
+
+<button id="adminBtn" onclick="openModal()">
+<i class="fa-solid fa-lock"></i>
+</button>
+
+<div class="overlay" id="overlay">
+
+<div class="modal">
+
+<h3>
+<i class="fa-solid fa-user-shield"></i>
+Espace administrateur
+</h3>
+
+<p>Entrez le mot de passe</p>
+
+<input type="password" id="pwdInput">
+
+<div class="modal-btns">
+<button class="btn-cancel" onclick="closeModal()">Annuler</button>
+<button class="btn-ok" onclick="doLogin()">Connexion</button>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const MAX_PER_THEME = 3;
+const ADMIN_PASSWORD = "caeb2026";
+
+let isAdmin = false;
+let currentStudent = "";
+
+let selections = JSON.parse(localStorage.getItem("themeSelections") || "[]");
+
+/* ===== 30 THEMES ===== */
+
+const THEMES = [
+
+{ id:1,title:"Plateforme web de gestion academique de la FAST Natitingou",desc:"Application web de gestion des etudiants, notes et emplois du temps."},
+
+{ id:2,title:"Application mobile de catalogage et recherche d'ouvrages",desc:"Application Flutter/React Native pour recherche d'ouvrages."},
+
+{ id:3,title:"Portail web de numerisation et consultation de documents",desc:"Plateforme OCR pour PDF et documents."},
+
+{ id:4,title:"Mise en place d'un serveur Ubuntu",desc:"Configuration serveur Linux avec Nginx et Gunicorn."},
+
+{ id:5,title:"Systeme de presence par reconnaissance faciale",desc:"Identification automatique des employes."},
+
+{ id:6,title:"Detection et decompte d'objets en temps reel",desc:"YOLOv8 pour comptage temps reel."},
+
+{ id:7,title:"Systeme de recommandation d'ouvrages",desc:"Moteur de recommandation intelligent."},
+
+{ id:8,title:"Classification automatique de documents",desc:"CNN/BERT pour classification automatique."},
+
+{ id:9,title:"Implementation d'un reseau de neurones",desc:"Reseau multicouche en NumPy."},
+
+{ id:10,title:"Implementation KNN",desc:"Algorithme KNN from scratch."},
+
+{ id:11,title:"Regression polynomiale",desc:"Regression mathematique complete."},
+
+{ id:12,title:"SVM avec noyaux non lineaires",desc:"SVM RBF en NumPy."},
+
+{ id:13,title:"Forets aleatoires",desc:"Random Forest en NumPy."},
+
+{ id:14,title:"Regression lineaire/logistique",desc:"Modele mathematique complet."},
+
+{ id:15,title:"Regression logistique",desc:"Analyse et implementation."},
+
+{ id:16,title:"Analyse en composantes principales",desc:"ACP appliquee aux donnees."},
+
+{ id:17,title:"Chaines de Markov",desc:"Prediction des flux visiteurs."},
+
+{ id:18,title:"API REST de gestion des resultats",desc:"FastAPI + PostgreSQL."},
+
+{ id:19,title:"Dashboard interactif statistique",desc:"Dashboard Streamlit/Dash."},
+
+{ id:20,title:"Exploration automatique de jeux de donnees",desc:"Analyse automatique CSV/Excel."},
+
+{ id:21,title:"Scraper intelligent multi-sites",desc:"Scrapy + Playwright."},
+
+{ id:22,title:"Base de donnees bibliographique",desc:"BDD PostgreSQL/MySQL."},
+
+{ id:23,title:"Pipeline OCR automatique",desc:"OpenCV + Tesseract."},
+
+{ id:24,title:"Evaluation de la qualite d'images",desc:"Detection flou et bruit."},
+
+{ id:25,title:"Extraction automatique de metadonnees PDF",desc:"NLP et extraction."},
+
+{ id:26,title:"Analyse des donnees de frequentation",desc:"Visualisation statistique."},
+
+{ id:27,title:"Analyse statistique des prets",desc:"Etude des tendances."},
+
+{ id:28,title:"Evolution de la frequentation",desc:"Facteurs et analyses."},
+
+{ id:29,title:"Decompte automatique des oeufs",desc:"IoT et vision artificielle."},
+
+{ id:30,title:"Decompte automatique des poussins",desc:"Suivi intelligent des poussins."}
+
+];
+
+function saveData(){
+localStorage.setItem("themeSelections",JSON.stringify(selections));
+}
+
+function showMsg(text,type){
+
+const box=document.getElementById("msgBox");
+
+box.textContent=text;
+
+box.className="msg "+type;
+
+box.style.display="block";
+
+setTimeout(()=>{
+box.style.display="none";
+},4000);
+
+}
+
+function setStudent(){
+
+const val=document.getElementById("studentInput").value.trim();
+
+if(!val){
+showMsg("Veuillez saisir un nom.","err");
+return;
+}
+
+currentStudent=val;
+
+showMsg("Étudiante active : "+currentStudent,"ok");
+
+render();
+
+}
+
+function countForTheme(id){
+return selections.filter(s=>s.themeId===id).length;
+}
+
+function studentThemeId(){
+
+const found=selections.find(s=>s.student===currentStudent);
+
+return found?found.themeId:null;
+
+}
+
+function selectTheme(themeId){
+
+if(!currentStudent){
+showMsg("Définissez d'abord une étudiante.","err");
+return;
+}
+
+if(studentThemeId()!==null){
+showMsg("Cette étudiante possède déjà un thème.","err");
+return;
+}
+
+if(countForTheme(themeId)>=MAX_PER_THEME){
+showMsg("Thème complet.","err");
+return;
+}
+
+selections.push({
+student:currentStudent,
+themeId
+});
+
+saveData();
+
+showMsg("Thème sélectionné.","ok");
+
+render();
+
+}
+
+function removeSelection(student){
+
+if(!confirm("Supprimer cette sélection ?")) return;
+
+selections=selections.filter(s=>s.student!==student);
+
+saveData();
+
+render();
+
+}
+
+function render(){
+
+document.getElementById("statOpen").textContent=
+THEMES.filter(t=>countForTheme(t.id)<MAX_PER_THEME).length;
+
+document.getElementById("statFull").textContent=
+THEMES.filter(t=>countForTheme(t.id)>=MAX_PER_THEME).length;
+
+document.getElementById("statTotal").textContent=
+selections.length;
+
+const catalog=document.getElementById("catalog");
+
+catalog.innerHTML="";
+
+THEMES.forEach(theme=>{
+
+const count=countForTheme(theme.id);
+
+const isFull=count>=MAX_PER_THEME;
+
+const isMine=studentThemeId()===theme.id;
+
+let badge="Disponible";
+let badgeClass="badge-open";
+
+if(isFull){
+badge="Complet";
+badgeClass="badge-full";
+}
+
+if(isMine){
+badge="Votre choix";
+badgeClass="badge-mine";
+}
+
+const card=document.createElement("div");
+
+card.className=
+"theme-card"+
+(isFull?" full":"")+
+(isMine?" selected":"");
+
+card.innerHTML=`
+
+<div class="theme-badge ${badgeClass}">
+${badge}
+</div>
+
+<div class="theme-title">
+Thème ${theme.id}
+</div>
+
+<div class="theme-desc">
+<strong>${theme.title}</strong><br><br>
+${theme.desc}
+</div>
+
+<div class="quota">
+${count}/${MAX_PER_THEME} étudiantes
+</div>
+
+`;
+
+if(!isFull){
+card.onclick=()=>selectTheme(theme.id);
+}
+
+catalog.appendChild(card);
+
+});
+
+const selList=document.getElementById("selList");
+
+if(!selections.length){
+
+selList.innerHTML=`
+<div style="padding:20px;text-align:center;color:#777;">
+Aucune sélection enregistrée
+</div>
+`;
+
+}else{
+
+selList.innerHTML=selections.map((s,i)=>{
+
+const t=THEMES.find(x=>x.id===s.themeId);
+
+return`
+
+<div class="sel-item">
+
+<div>
+<strong>${i+1}. ${s.student}</strong><br>
+${t.title}
+</div>
+
+<button class="sel-remove"
+onclick="removeSelection('${s.student}')">
+
+<i class="fa-solid fa-trash"></i>
+
+</button>
+
+</div>
+
+`;
+
+}).join("");
+
+}
+
+}
+
+function filterThemes(){
+
+const value=
+document.getElementById("searchInput")
+.value
+.toLowerCase();
+
+document.querySelectorAll(".theme-card")
+.forEach(card=>{
+
+const txt=card.innerText.toLowerCase();
+
+card.style.display=
+txt.includes(value)
+?"block"
+:"none";
+
+});
+
+}
+
+/* ADMIN */
+
+function openModal(){
+document.getElementById("overlay").classList.add("open");
+}
+
+function closeModal(){
+document.getElementById("overlay").classList.remove("open");
+}
+
+function doLogin(){
+
+const pwd=document.getElementById("pwdInput").value;
+
+if(pwd===ADMIN_PASSWORD){
+
+isAdmin=true;
+
+document.getElementById("exportBar")
+.classList.add("on");
+
+document.getElementById("adminBtn")
+.style.display="none";
+
+closeModal();
+
+showMsg("Mode administrateur activé.","ok");
+
+}else{
+
+showMsg("Mot de passe incorrect.","err");
+
+}
+
+}
+
+function logout(){
+
+isAdmin=false;
+
+document.getElementById("exportBar")
+.classList.remove("on");
+
+document.getElementById("adminBtn")
+.style.display="block";
+
+showMsg("Déconnexion effectuée.","ok");
+
+}
+
+/* EXPORTS */
+
+function buildRows(){
+
+return selections.map((s,i)=>{
+
+const t=THEMES.find(x=>x.id===s.themeId);
+
+return{
+Numero:i+1,
+Etudiante:s.student,
+Theme:t.title,
+Description:t.desc
+};
+
+});
+
+}
+
+function exportExcel(){
+
+const ws=XLSX.utils.json_to_sheet(buildRows());
+
+const wb=XLSX.utils.book_new();
+
+XLSX.utils.book_append_sheet(wb,ws,"Selections");
+
+XLSX.writeFile(wb,"selections.xlsx");
+
+}
+
+function exportCSV(){
+
+const rows=buildRows();
+
+const csv=[
+Object.keys(rows[0]).join(";")
+].concat(
+rows.map(r=>Object.values(r).join(";"))
+).join("\n");
+
+download(new Blob([csv]),"selections.csv");
+
+}
+
+function exportJSON(){
+
+download(
+new Blob([JSON.stringify(buildRows(),null,2)]),
+"selections.json"
+);
+
+}
+
+function exportPDF(){
+window.print();
+}
+
+function exportAllData(){
+
+const rows=buildRows();
+
+const ws=XLSX.utils.json_to_sheet(rows);
+
+const wb=XLSX.utils.book_new();
+
+XLSX.utils.book_append_sheet(wb,ws,"Export complet");
+
+XLSX.writeFile(
+wb,
+"FAST_Natitingou_Export_Complet.xlsx"
+);
+
+}
+
+function download(blob,name){
+
+const url=URL.createObjectURL(blob);
+
+const a=document.createElement("a");
+
+a.href=url;
+
+a.download=name;
+
+a.click();
+
+URL.revokeObjectURL(url);
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>
