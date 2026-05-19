@@ -488,7 +488,7 @@ body{
 </div>
 
 <div class="student-bar">
-    <input type="text" id="studentInput" placeholder="N° matricule de l'étudiante">
+    <input type="text" id="studentInput" placeholder="N° matricule de l'étudiant(e)">
     <button onclick="setStudent()">
         <i class="fa-solid fa-user-plus"></i>
         Définir
@@ -679,7 +679,7 @@ function setStudent() {
         return;
     }
     currentStudent = val;
-    showMsg("✅ Étudiante active : " + currentStudent, "ok");
+    showMsg("✅ Étudiant(e) active : " + currentStudent, "ok");
     render();
 }
 
