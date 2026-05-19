@@ -542,7 +542,23 @@ Espace administrateur
 
 <script>
 
-const MAX_PER_THEME = 3;
+// Configuration des limites par thème
+// Thèmes avec 6 places maximum : 1-2-3-4-5-6
+// Thèmes avec 3 places maximum : 7-8-9-10-11-12-13-14-15-16-17-18-19-20-21-22-23-24-25-26-27-28-29-30
+const THEME_LIMITS = {
+    // Thèmes avec 6 places (IA, Développement web, etc.)
+    1: 6, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3,
+    // Thèmes avec 3 places (tous les autres)
+    7: 3, 8: 3, 9: 3, 10: 3, 11: 3, 12: 3, 13: 3, 14: 3, 15: 3,
+    16: 3, 17: 3, 18: 3, 19: 3, 20: 3, 21: 3, 22: 3, 23: 3, 24: 3,
+    25: 3, 26: 6, 27: 6, 28: 6, 29: 3, 30: 3
+};
+
+// Fonction pour obtenir la limite d'un thème
+function getMaxForTheme(themeId) {
+    return THEME_LIMITS[themeId] || 3; // Par défaut 3 si non spécifié
+}
+
 const ADMIN_PASSWORD = "caeb2026";
 
 let isAdmin = false;
@@ -677,8 +693,10 @@ showMsg("Cette étudiante possède déjà un thème.","err");
 return;
 }
 
-if(countForTheme(themeId)>=MAX_PER_THEME){
-showMsg("Thème complet.","err");
+const maxForTheme = getMaxForTheme(themeId);
+
+if(countForTheme(themeId)>=maxForTheme){
+showMsg(`Thème complet (limite ${maxForTheme} étudiant${maxForTheme > 1 ? 'es' : 'e'}).`,"err");
 return;
 }
 
@@ -709,14 +727,12 @@ render();
 
 function render(){
 
-document.getElementById("statOpen").textContent=
-THEMES.filter(t=>countForTheme(t.id)<MAX_PER_THEME).length;
+const openThemesCount = THEMES.filter(t => countForTheme(t.id) < getMaxForTheme(t.id)).length;
+const fullThemesCount = THEMES.filter(t => countForTheme(t.id) >= getMaxForTheme(t.id)).length;
 
-document.getElementById("statFull").textContent=
-THEMES.filter(t=>countForTheme(t.id)>=MAX_PER_THEME).length;
-
-document.getElementById("statTotal").textContent=
-selections.length;
+document.getElementById("statOpen").textContent = openThemesCount;
+document.getElementById("statFull").textContent = fullThemesCount;
+document.getElementById("statTotal").textContent = selections.length;
 
 const catalog=document.getElementById("catalog");
 
@@ -725,9 +741,8 @@ catalog.innerHTML="";
 THEMES.forEach(theme=>{
 
 const count=countForTheme(theme.id);
-
-const isFull=count>=MAX_PER_THEME;
-
+const maxForTheme = getMaxForTheme(theme.id);
+const isFull=count>=maxForTheme;
 const isMine=studentThemeId()===theme.id;
 
 let badge="Disponible";
@@ -766,7 +781,7 @@ ${theme.desc}
 </div>
 
 <div class="quota">
-${count}/${MAX_PER_THEME} étudiantes
+${count}/${maxForTheme} étudiant${maxForTheme > 1 ? 'es' : 'e'}
 </div>
 
 `;
