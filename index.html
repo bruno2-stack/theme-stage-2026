@@ -559,7 +559,7 @@ function getMaxForTheme(themeId) {
     return THEME_LIMITS[themeId] || 3; // Par défaut 3 si non spécifié
 }
 
-const ADMIN_PASSWORD = "caeb2026";
+const CAEB = "caeb2026";
 
 let isAdmin = false;
 let currentStudent = "";
@@ -871,7 +871,7 @@ function doLogin(){
 
 const pwd=document.getElementById("pwdInput").value;
 
-if(pwd===ADMIN_PASSWORD){
+if(pwd===CAEB){
 
 isAdmin=true;
 
